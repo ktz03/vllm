@@ -250,6 +250,37 @@ class TestParameterSweepItemKeyNormalization:
         assert any("compilation-config.some_nested_param" in arg for arg in cmd)
 
 
+@pytest.mark.parametrize(
+    "serve_key,bench_key,expected",
+    [
+        ("max-num-seqs", "max_concurrency", True),
+        ("max_num_seqs", "max-concurrency", True),
+        ("max-model-len", "max_concurrency", False),
+        ("missing", "missing", False),
+        ("config-key.inner_key", "max_concurrency", True),
+        ("config-key.inner-key", "max_concurrency", False),
+    ],
+)
+def test_link_vars_match_cli_aliases(tmp_path, serve_key, bench_key, expected):
+    (tmp_path / "run=0.json").write_text('{"completed": 4}')
+    results = sweep_serve.run_comb(
+        None,
+        [],
+        serve_comb=ParameterSweepItem(
+            {"max_num_seqs": 4, "max_model_len": 128, "config_key.inner_key": 4}
+        ),
+        bench_comb=ParameterSweepItem({"max-concurrency": 4}),
+        link_vars=[(serve_key, bench_key)],
+        base_path=tmp_path,
+        num_runs=1,
+        dry_run=False,
+    )
+    if expected:
+        assert results and results[0]["completed"] == 4
+    else:
+        assert results is None
+
+
 def test_run_comb_excludes_warmup_from_measured_results(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):

@@ -86,6 +86,8 @@ vllm bench sweep serve \
     --experiment-name demo
 ```
 
+Use `--link-vars max-num-seqs=max-concurrency` to run only combinations where the server's `max_num_seqs` equals the benchmark's `max_concurrency`. Top-level parameter names accept hyphens or underscores. For nested parameters, the part after the first dot must match the JSON key exactly.
+
 By default, each parameter combination is benchmarked 3 times to make the results more reliable. You can adjust the number of runs by setting `--num-runs`.
 
 You can optionally run an unmeasured warmup before each parameter combination by setting `--warmup-num-prompts`. The warmup result is saved as `warmup.json` for inspection, but is excluded from the measured summary.
